@@ -49,6 +49,11 @@ export interface AiSummary {
   dailyOverview: string;
   topPicks: { url: string; reason: string; imageUrl?: string }[];
   enSummaries: { url: string; summaryJa: string }[];
+  /**
+   * 抜粋が無く、タイトルが英語の記事だけの、タイトルの短い日本語訳。
+   * 本文の要約（enSummaries）とは別。API 失敗時や対象外の記事では付かない。
+   */
+  titleTranslations?: { url: string; titleJa: string }[];
   classifications: ArticleClassification[];
   /** 冒頭1コマ漫画のセリフ（その日の担当キャラの口調で書かれる） */
   comicQuip?: string;

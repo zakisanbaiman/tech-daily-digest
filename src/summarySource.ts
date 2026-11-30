@@ -2,8 +2,15 @@ import type { Article } from "./types.js";
 
 /**
  * 英語記事の日本語要約に使える材料があるかを、モデルに頼らず決める。
- * 本文・抜粋がほとんど無い記事は、タイトルから内容を推測した「訳」を出さない。
+ * 本文・抜粋がほとんど無い記事には、内容を推測した要約は出さない。
+ * タイトルが英語のときだけ、タイトルそのものの短い日本語訳を別枠で出す。
  */
+
+/** ひらがな・カタカナ・漢字（半角カナを含む） */
+const JAPANESE_SCRIPT = /[\u3040-\u30ff\u3400-\u9fff\uff66-\uff9d]/;
+
+/** タイトル訳は1行。表示幅ではなく、本文要約に膨らませないための上限 */
+export const TITLE_TRANSLATION_MAX_CHARS = 120;
 
 /** URL と Hacker News の定型メタデータを除いたあと、内容要約に必要な最小文字数 */
 export const MIN_SUMMARY_SOURCE_CHARS = 40;
@@ -97,4 +104,60 @@ export function selectGroundedSummaries<T extends { url: string }>(
     const article = byUrl.get(item.url);
     return article !== undefined && hasSummarizableSource(article.excerpt, article.title);
   });
+}
+
+/**
+ * タイトルそのものが英語（日本語の文字を含まず、ラテン文字を含む）か。
+ * フィードの lang ではなく見出しの文字で決める。
+ */
+export function isEnglishTitle(title: string): boolean {
+  const text = title.trim();
+  return /[A-Za-z]/.test(text) && !JAPANESE_SCRIPT.test(text);
+}
+
+/**
+ * 本文の要約は出せず、英語タイトルの1行訳だけが要る記事。
+ * 抜粋がタイトルの繰り返しや定型文だけのときも、本文が足りなければ対象にする。
+ */
+export function needsTitleTranslation(
+  article: Pick<Article, "title" | "excerpt">,
+): boolean {
+  return isEnglishTitle(article.title) && !hasSummarizableSource(article.excerpt, article.title);
+}
+
+/**
+ * モデルが出したタイトル訳を1行に整える。
+ * 日本語でなければ空（訳として出さない）。2文目以降はタイトルに無い補足とみなして捨てる。
+ */
+export function toTitleTranslationLine(text: string): string {
+  const cleaned = text.replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim();
+  const end = cleaned.search(/[。．]/);
+  const line = (end === -1 ? cleaned : cleaned.slice(0, end + 1)).trim();
+  if (!JAPANESE_SCRIPT.test(line)) return "";
+  const chars = [...line];
+  if (chars.length <= TITLE_TRANSLATION_MAX_CHARS) return line;
+  return `${chars.slice(0, TITLE_TRANSLATION_MAX_CHARS).join("")}…`;
+}
+
+/**
+ * 本文の材料が無く、タイトルが英語の記事だけ、タイトル訳を残す。
+ * 未知の URL、日本語タイトル、本文がある記事、日本語になっていない出力は落とす。
+ */
+export function selectTitleTranslations<T extends { url: string; titleJa: string }>(
+  articles: readonly Pick<Article, "url" | "title" | "excerpt">[],
+  translations: readonly T[],
+): T[] {
+  const byUrl = new Map(articles.map((article) => [article.url, article]));
+  const seen = new Set<string>();
+  const selected: T[] = [];
+  for (const item of translations) {
+    if (seen.has(item.url)) continue;
+    const article = byUrl.get(item.url);
+    if (!article || !needsTitleTranslation(article)) continue;
+    const titleJa = toTitleTranslationLine(item.titleJa);
+    if (!titleJa) continue;
+    seen.add(item.url);
+    selected.push({ ...item, titleJa });
+  }
+  return selected;
 }
