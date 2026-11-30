@@ -1,7 +1,11 @@
 import { createHash } from "node:crypto";
 import { fallbackQuip, pickCharacter, wrapQuip } from "./comic.js";
 import { groupByGenre, type GenreGroup } from "./genre.js";
-import { hasSummarizableSource } from "./summarySource.js";
+import {
+  hasSummarizableSource,
+  needsTitleTranslation,
+  toTitleTranslationLine,
+} from "./summarySource.js";
 import type { AiSummary, Article, DigestData, FeedResult } from "./types.js";
 import { isSafeImageUrl, isSafeNavigationUrl } from "./urlSafety.js";
 
@@ -162,6 +166,7 @@ function renderArticle(
   article: Article,
   summaryJa: string | undefined,
   options: ArticleRenderOptions = {},
+  titleJa?: string,
 ): string {
   const badges: string[] = [];
   if (options.showSource || article.sources.length > 1) {
@@ -187,10 +192,16 @@ function renderArticle(
   }
   const excerpt = excerptHtml(article, options);
   const canSummarize = hasSummarizableSource(article.excerpt, article.title);
-  const translation =
+  // 本文がある記事は従来の要約。材料が無い英語タイトルは、タイトルだけの1行訳。
+  const translationText =
     summaryJa && canSummarize
-      ? `<p class="article-translation"><span class="badge badge-ja">訳</span>${escapeHtml(summaryJa)}</p>`
-      : "";
+      ? summaryJa
+      : !canSummarize && titleJa && needsTitleTranslation(article)
+        ? toTitleTranslationLine(titleJa)
+        : "";
+  const translation = translationText
+    ? `<p class="article-translation"><span class="badge badge-ja">訳</span>${escapeHtml(translationText)}</p>`
+    : "";
   return `
     <li class="article">
       ${stars}${renderAnchor("article-title", article.url, article.title)}
@@ -205,6 +216,7 @@ function renderFeedSection(
   result: FeedResult,
   dedupedUrls: Set<string>,
   summaries: Map<string, string>,
+  titleTranslations: Map<string, string>,
 ): string {
   const { feed } = result;
   if (result.error) {
@@ -217,7 +229,7 @@ function renderFeedSection(
   const articles = result.articles.filter((a) => dedupedUrls.has(a.url));
   if (articles.length === 0) return "";
   const items = articles
-    .map((a) => renderArticle(a, summaries.get(a.url)))
+    .map((a) => renderArticle(a, summaries.get(a.url), {}, titleTranslations.get(a.url)))
     .join("");
   return `
   <section class="feed">
@@ -232,13 +244,19 @@ export const GENRE_VISIBLE_COUNT = 6;
 function renderGenreSection(
   group: GenreGroup,
   summaries: Map<string, string>,
+  titleTranslations: Map<string, string>,
 ): string {
   const rendered = group.articles.map((article) =>
-    renderArticle(article, summaries.get(article.url), {
-      stars: article.stars,
-      showSource: true,
-      clampExcerpt: true,
-    }),
+    renderArticle(
+      article,
+      summaries.get(article.url),
+      {
+        stars: article.stars,
+        showSource: true,
+        clampExcerpt: true,
+      },
+      titleTranslations.get(article.url),
+    ),
   );
   const visible = rendered.slice(0, GENRE_VISIBLE_COUNT).join("");
   const folded = rendered.slice(GENRE_VISIBLE_COUNT);
@@ -271,6 +289,10 @@ export function renderDigest(data: DigestData, options: RenderOptions): string {
   const summaries = new Map(
     (data.aiSummary?.enSummaries ?? []).map((s) => [s.url, s.summaryJa]),
   );
+  const titleTranslations = new Map<string, string>();
+  for (const item of data.aiSummary?.titleTranslations ?? []) {
+    if (!titleTranslations.has(item.url)) titleTranslations.set(item.url, item.titleJa);
+  }
   const classifications = data.aiSummary?.classifications ?? [];
   let sections: string;
   if (classifications.length > 0) {
@@ -285,7 +307,7 @@ export function renderDigest(data: DigestData, options: RenderOptions): string {
     );
     sections =
       groupByGenre(genreArticles, classifications)
-        .map((group) => renderGenreSection(group, summaries))
+        .map((group) => renderGenreSection(group, summaries, titleTranslations))
         .join("") + renderFeedErrors(data.feedResults);
   } else {
     // AI分類なしのフォールバック: 媒体別レイアウト。
@@ -303,6 +325,7 @@ export function renderDigest(data: DigestData, options: RenderOptions): string {
               .map((a) => a.url),
           ),
           summaries,
+          titleTranslations,
         ),
       )
       .join("");
