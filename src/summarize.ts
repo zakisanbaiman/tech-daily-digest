@@ -3,6 +3,7 @@ import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import type { ComicCharacter } from "./comic.js";
 import { GENRES } from "./genre.js";
+import { SECURITY_GENRE_RULE, coerceSecurityGenre } from "./securityGenre.js";
 import {
   TITLE_TRANSLATION_MAX_CHARS,
   hasSummarizableSource,
@@ -61,7 +62,7 @@ const aiSummarySchema = z.object({
         url: z.string().describe("記事のURL（そのまま転記）"),
         genre: z
           .enum(GENRES.map((g) => g.id) as [GenreId, ...GenreId[]])
-          .describe(`ジャンル: ${GENRE_GUIDE}`),
+          .describe(`ジャンル: ${GENRE_GUIDE}。${SECURITY_GENRE_RULE}`),
         stars: z
           .number()
           .int()
@@ -98,7 +99,7 @@ function buildPrompt(articles: Article[], speaker: ComicCharacter): string {
     "2. topPicks: エンジニアが今日読むべき注目記事をちょうど3件選び、理由を添える（複数ソースに載っている記事や議論が盛り上がっている記事を優先）",
     "3. enSummaries: lang が en で excerpt がある記事だけを、その excerpt に書かれている事実の範囲で日本語1〜2文に要約する。excerpt がない記事や、URL・点数・コメント数しかない記事、translateTitle が true の記事は enSummaries に含めない。タイトルから内容を推測して補わない。",
     `4. titleTranslations: translateTitle が true の記事だけ、title を日本語1行（${TITLE_TRANSLATION_MAX_CHARS}字以内）に訳す。訳してよいのはタイトルの語句だけで、記事の内容・背景・評価は推測して足さない。固有名詞や略語はそのままでよい。translateTitle が無い記事は含めない。該当がなければ空配列`,
-    "5. classifications: 全記事にジャンルとおすすめ度を付ける。ジャンルは内容が最も近いもの1つ、迷ったら misc。おすすめ度は 3=必読（全体の1割程度）、2=読む価値あり、1=流し見",
+    `5. classifications: 全記事にジャンルとおすすめ度を付ける。ジャンルは内容が最も近いもの1つ、迷ったら misc。${SECURITY_GENRE_RULE}おすすめ度は 3=必読（全体の1割程度）、2=読む価値あり、1=流し見`,
     `6. comicQuip: 紙面冒頭の1コマ漫画のセリフ。今日の記事一覧を要約するひとことを、次のキャラクターとして書く: ${speaker.persona} 必ずその日の記事にある具体的な話題（技術名・プロダクト名・出来事）を1つ以上入れ、読者が「今日はこういう日か」と分かるようにする。一般論だけのセリフは禁止。45字以内・絵文字なし・キャラの口調を厳守`,
     "",
     "urlフィールドは一覧の値をそのまま転記すること。",
@@ -162,13 +163,13 @@ export function boundPlainText(text: string, maxLength: number): string {
 
 /** モデルが実在しないURLや範囲外の値を返した場合に備えて整える */
 function sanitize(summary: AiSummary, articles: Article[]): AiSummary {
-  const known = new Set(articles.map((a) => a.url));
+  const byUrl = new Map(articles.map((article) => [article.url, article]));
   const seen = new Set<string>();
   const comicQuip = summary.comicQuip ? boundPlainText(summary.comicQuip, 80) : "";
   return {
     dailyOverview: boundPlainText(summary.dailyOverview, 1000),
     topPicks: summary.topPicks
-      .filter((pick) => known.has(pick.url))
+      .filter((pick) => byUrl.has(pick.url))
       .slice(0, 3)
       .map((pick) => ({ url: pick.url, reason: boundPlainText(pick.reason, 400) })),
     enSummaries: selectGroundedSummaries(articles, summary.enSummaries).map((summaryItem) => ({
@@ -181,17 +182,23 @@ function sanitize(summary: AiSummary, articles: Article[]): AiSummary {
     classifications: summary.classifications
       .filter(
         (classification) =>
-          known.has(classification.url) &&
+          byUrl.has(classification.url) &&
           GENRE_ID_SET.has(classification.genre) &&
           !seen.has(classification.url) &&
           seen.add(classification.url),
       )
-      .map((classification) => ({
-        ...classification,
-        stars: Number.isFinite(classification.stars)
-          ? Math.min(3, Math.max(1, Math.trunc(classification.stars)))
-          : 1,
-      })),
+      .map((classification) => {
+        const article = byUrl.get(classification.url);
+        return {
+          ...classification,
+          genre: article
+            ? coerceSecurityGenre(classification.genre, article)
+            : classification.genre,
+          stars: Number.isFinite(classification.stars)
+            ? Math.min(3, Math.max(1, Math.trunc(classification.stars)))
+            : 1,
+        };
+      }),
     ...(comicQuip ? { comicQuip } : {}),
   };
 }
