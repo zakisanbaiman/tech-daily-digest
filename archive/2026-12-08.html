@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; frame-ancestors 'none'; img-src https:; style-src 'unsafe-inline'; script-src 'sha256-OHFPWu8tnzNW/N4KQ5xwi/3HvTJ5IbfgpXFRhWX8ML0='">
+<title>2026-12-08 | Tech Daily Digest</title>
+<style>
+:root {
+  --paper: #f6f1e7;
+  --card: #fffdf7;
+  --ink: #211d18;
+  --muted: #75695a;
+  --accent: #c23a28;
+  --rule: #d9cfbd;
+  --rule-strong: #211d18;
+  --mincho: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif JP", Georgia, serif;
+  --gothic: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1a1712;
+    --card: #221f19;
+    --ink: #eae2d3;
+    --muted: #9c917d;
+    --accent: #e2593f;
+    --rule: #3b352a;
+    --rule-strong: #eae2d3;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--gothic);
+  font-size: 15px;
+  line-height: 1.85;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); text-underline-offset: 3px; }
+a:hover { color: var(--accent); }
+.sheet { max-width: 720px; margin: 0 auto; padding: 28px 20px 64px; }
+
+header.masthead { text-align: center; padding: 18px 0 14px; border-bottom: 4px double var(--rule-strong); }
+.masthead-date { font-family: var(--gothic); font-size: 12px; letter-spacing: .35em; color: var(--muted); text-transform: uppercase; }
+.masthead h1 {
+  margin: 6px 0 4px;
+  font-family: var(--mincho);
+  font-weight: 600;
+  font-size: clamp(28px, 7vw, 40px);
+  letter-spacing: .08em;
+}
+.masthead h1 .accent { color: var(--accent); }
+.masthead-sub { font-size: 12px; color: var(--muted); letter-spacing: .18em; }
+
+.comic { margin-top: 26px; }
+.comic svg { display: block; width: 100%; height: auto; }
+
+.overview {
+  font-family: var(--mincho);
+  font-size: 17px;
+  line-height: 2.1;
+  margin: 28px 2px 8px;
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+}
+
+.section-title {
+  font-family: var(--mincho);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: .12em;
+  margin: 0 0 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--rule-strong);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.section-count { font-family: var(--gothic); font-size: 11px; color: var(--muted); letter-spacing: .05em; }
+
+section { margin-top: 40px; animation: rise .5s ease both; }
+section:nth-of-type(1) { animation-delay: .05s; }
+section:nth-of-type(2) { animation-delay: .12s; }
+section:nth-of-type(3) { animation-delay: .19s; }
+section:nth-of-type(4) { animation-delay: .26s; }
+section:nth-of-type(5) { animation-delay: .33s; }
+section:nth-of-type(6) { animation-delay: .40s; }
+section:nth-of-type(7) { animation-delay: .47s; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { section { animation: none; } }
+
+.picks { list-style: none; margin: 0; padding: 0; }
+.pick {
+  display: flex;
+  gap: 16px;
+  padding: 18px 16px;
+  margin-top: 14px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--accent);
+}
+.pick-no {
+  font-family: var(--mincho);
+  font-size: 30px;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.pick-title { font-family: var(--mincho); font-size: 17px; font-weight: 600; line-height: 1.7; }
+.pick-reason { margin: 6px 0 4px; color: var(--muted); font-size: 13.5px; }
+.pick-source { font-size: 11px; color: var(--accent); letter-spacing: .1em; }
+
+.articles { list-style: none; margin: 0; padding: 0; }
+.article { padding: 14px 2px; border-bottom: 1px dotted var(--rule); }
+.article-title { font-weight: 600; }
+.article-meta { margin-left: 10px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.article-excerpt { margin: 4px 0 0; font-size: 13px; color: var(--muted); line-height: 1.8; }
+/* ジャンル欄の抜粋だけ。全文は DOM に残す。今日の注目（.pick-reason）と日次概況（.overview）は対象外。 */
+.excerpt-clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.excerpt-clamp.excerpt-clamp-3 {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+.article-translation { margin: 4px 0 0; font-size: 13.5px; line-height: 1.8; }
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 6px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-size: 10.5px;
+  letter-spacing: .08em;
+  vertical-align: 2px;
+  border-radius: 2px;
+}
+.badge-ja { margin: 0 6px 0 0; vertical-align: 1px; }
+.badge-source { border-color: color-mix(in srgb, var(--muted) 55%, transparent); color: var(--muted); }
+.feed-error { color: var(--muted); font-size: 13px; }
+.feed-errors { margin-top: 36px; font-size: 12px; color: var(--muted); }
+
+.genre { --g-disp: var(--g); }
+@media (prefers-color-scheme: dark) {
+  .genre { --g-disp: color-mix(in srgb, var(--g) 55%, #f0e8d8); }
+}
+.genre .section-title { color: var(--g-disp); border-bottom-color: color-mix(in srgb, var(--g-disp) 60%, transparent); align-items: center; }
+.genre .section-count { color: var(--muted); }
+.genre-icon { width: 19px; height: 19px; flex-shrink: 0; }
+.more-articles { margin: 0; }
+.more-articles summary {
+  display: list-item;
+  list-style-position: inside;
+  cursor: pointer;
+  padding: 14px 2px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: .06em;
+}
+.more-articles summary:hover { color: var(--accent); }
+.more-articles summary::-webkit-details-marker { color: currentColor; }
+.more-articles summary::marker { color: currentColor; }
+.more-articles[open] summary { border-bottom: 1px dotted var(--rule); }
+.stars { font-size: 11.5px; letter-spacing: 2px; margin-right: 8px; color: var(--accent); vertical-align: 1.5px; }
+.stars-1 { color: var(--muted); opacity: .55; }
+.pick-thumb {
+  width: 108px;
+  height: 76px;
+  object-fit: cover;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  flex-shrink: 0;
+  align-self: center;
+}
+@media (max-width: 480px) { .pick-thumb { width: 80px; height: 60px; } }
+
+footer {
+  margin-top: 56px;
+  padding-top: 14px;
+  border-top: 4px double var(--rule-strong);
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: .06em;
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+  <header class="masthead">
+    <div class="masthead-date">2026年12月8日（火）</div>
+    <h1>Tech Daily <span class="accent">Digest</span></h1>
+    <div class="masthead-sub">毎朝の技術情報、一枚に。</div>
+  </header>
+  
+  <section class="comic">
+    <svg viewBox="0 0 680 170" role="img" aria-label="今日の一コマ: ちゃんくん「HashiCorpのbotもP-256も、AIでびっくりだねえ」">
+      <rect x="2" y="2" width="676" height="166" rx="6" fill="#FFFDF7" stroke="#4A4A4A" stroke-width="3"/>
+      <rect x="14" y="12" width="118" height="22" fill="#4A4A4A"/>
+      <text x="73" y="28" font-size="12" fill="#FFFFFF" text-anchor="middle">今日のちゃんくん</text>
+      <g transform="translate(30 38) scale(1.18)">
+      <g stroke="#4A4A4A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="15" cy="34" r="8" fill="#C8EFDF"/>
+        <circle cx="85" cy="34" r="8" fill="#C8EFDF"/>
+        <ellipse cx="50" cy="52" rx="36" ry="34" fill="#C8EFDF"/>
+        <ellipse cx="50" cy="60" rx="29" ry="27" fill="#FFE8C2"/>
+        <path d="M22 56 Q19 22 50 20 Q81 22 78 56 Q71 46 65 55 Q59 44 51 54 Q45 44 37 55 Q31 46 27 56 Q24 50 22 56 Z" fill="#C8EFDF"/>
+        <path d="M29 57 Q36 53.5 43 58" stroke-width="3.2" fill="none"/>
+        <path d="M57 58 Q64 53.5 71 57" stroke-width="3.2" fill="none"/>
+        <ellipse cx="36" cy="63" rx="6" ry="7" fill="#FF9FB2" stroke="none"/>
+        <ellipse cx="64" cy="63" rx="6" ry="7" fill="#FF9FB2" stroke="none"/>
+        <ellipse cx="36" cy="63" rx="2.8" ry="3.6" fill="#4A4A4A" stroke="none"/>
+        <ellipse cx="64" cy="63" rx="2.8" ry="3.6" fill="#4A4A4A" stroke="none"/>
+        <circle cx="38.2" cy="60.4" r="2.2" fill="#FFFFFF" stroke="none"/>
+        <circle cx="66.2" cy="60.4" r="2.2" fill="#FFFFFF" stroke="none"/>
+        <circle cx="33.8" cy="66" r="1.1" fill="#FFFFFF" stroke="none"/>
+        <circle cx="61.8" cy="66" r="1.1" fill="#FFFFFF" stroke="none"/>
+        <path d="M45 74 Q47.5 77 50 74 Q52.5 77 55 74" fill="none" stroke-width="2.2"/>
+        <ellipse cx="25" cy="70" rx="5.5" ry="3.5" fill="#FF9FB2" stroke="none" opacity="0.55"/>
+        <ellipse cx="75" cy="70" rx="5.5" ry="3.5" fill="#FF9FB2" stroke="none" opacity="0.55"/>
+      </g></g>
+      <rect x="188" y="47" width="460" height="76" rx="16" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="2.5"/>
+      <path d="M190 75 L156 89 L190 97" fill="#FFFFFF" stroke="#4A4A4A" stroke-width="2.5" stroke-linejoin="round"/>
+      <text font-size="16.5" fill="#4A4A4A" text-anchor="middle"><tspan x="418" y="79">HashiCorpのbotもP-256も、</tspan><tspan x="418" y="103">AIでびっくりだねえ</tspan></text>
+    </svg>
+  </section>
+  <p class="overview">AI・LLMの実務活用や開発プロセスの見直しに関する記事が多く、ローカルLLM、AIエージェント、データ整理、責任分界など話題が広がっています。加えて、HashiCorpへのサプライチェーン攻撃やP-256の信頼性、KubeVirtの卒業など、セキュリティと基盤技術の重要ニュースも目立ちます。</p>
+  
+  <section class="top-picks">
+    <h2 class="section-title">今日の注目</h2>
+    <ol class="picks">
+      <li class="pick">
+        <span class="pick-no">01</span>
+        <div class="pick-body">
+          <a class="pick-title" href="https://blog.flatt.tech/entry/hashicorp_repo_compromise">HashiCorp GitHub リポジトリ群へのソフトウェアサプライチェーン攻撃の概要と対応指針 - GMO Flatt Security Blog</a>
+          <p class="pick-reason">HashiCorpのGitHub bot乗っ取りによるソフトウェアサプライチェーン攻撃を扱う、影響範囲の大きいセキュリティ記事です。開発組織のCIや依存関係管理を見直すきっかけになります。</p>
+          <span class="pick-source">はてブ テクノロジー</span>
+        </div>
+        <img class="pick-thumb" src="https://cdn.image.st-hatena.com/image/scale/7be1bc454c74a71d0a5484ca8dccd60e81d4b691/backend=imagemagick;version=1;width=1300/https%3A%2F%2Fcdn-ak.f.st-hatena.com%2Fimages%2Ffotolife%2Ff%2Fflattsecurity%2F20261208%2F20261208023402.png" alt="" loading="lazy" referrerpolicy="no-referrer">
+      </li>
+      <li class="pick">
+        <span class="pick-no">02</span>
+        <div class="pick-body">
+          <a class="pick-title" href="https://gigazine.net/news/20261207-google-mozilla-p-256/">GoogleとMozillaが楕円曲線暗号方式「P-256」のCA証明書を信頼するのをやめる方針を表明</a>
+          <p class="pick-reason">HTTPS、電子署名、パスキーなど広く使われるP-256について、GoogleとMozillaがCA証明書の信頼をやめる方針を示した重要ニュースです。暗号基盤の今後に関わります。</p>
+          <span class="pick-source">はてブ テクノロジー</span>
+        </div>
+        <img class="pick-thumb" src="https://i.gzn.jp/img/2026/12/07/google-mozilla-p-256/00.png" alt="" loading="lazy" referrerpolicy="no-referrer">
+      </li>
+      <li class="pick">
+        <span class="pick-no">03</span>
+        <div class="pick-body">
+          <a class="pick-title" href="https://zenn.dev/dalab/articles/574b7fd4c42313">ミドルレンジGPUで動くローカルLLMは、1年でどこまで賢くなったか</a>
+          <p class="pick-reason">この1年でミドルレンジGPU向けのローカルLLMがどこまで進化したかを扱っており、手元の環境でAIを動かしたいエンジニアに実用的な示唆があります。</p>
+          <span class="pick-source">はてブ テクノロジー</span>
+        </div>
+        <img class="pick-thumb" src="https://res.cloudinary.com/zenn/image/upload/s--BTe5PEwP--/c_fit%2Cg_north_west%2Cl_text:notosansjp-medium.otf_55:%25E3%2583%259F%25E3%2583%2589%25E3%2583%25AB%25E3%2583%25AC%25E3%2583%25B3%25E3%2582%25B8GPU%25E3%2581%25A7%25E5%258B%2595%25E3%2581%258F%25E3%2583%25AD%25E3%2583%25BC%25E3%2582%25AB%25E3%2583%25ABLLM%25E3%2581%25AF%25E3%2580%25811%25E5%25B9%25B4%25E3%2581%25A7%25E3%2581%25A9%25E3%2581%2593%25E3%2581%25BE%25E3%2581%25A7%25E8%25B3%25A2%25E3%2581%258F%25E3%2581%25AA%25E3%2581%25A3%25E3%2581%259F%25E3%2581%258B%2Cw_1010%2Cx_90%2Cy_100/g_south_west%2Cl_text:notosansjp-medium.otf_34:akagawa%2Cx_220%2Cy_108/bo_3px_solid_rgb:d6e3ed%2Cg_south_west%2Ch_90%2Cl_fetch:aHR0cHM6Ly9zdGF0aWMuemVubi5zdHVkaW8vdXNlci11cGxvYWQvYXZhdGFyL2Y4MmEwNzVhNjAuanBlZw==%2Cr_20%2Cw_90%2Cx_92%2Cy_102/co_rgb:6e7b85%2Cg_south_west%2Cl_text:notosansjp-medium.otf_30:DAL%2520Tech%2520Blog%2Cx_220%2Cy_160/bo_4px_solid_white%2Cg_south_west%2Ch_50%2Cl_fetch:aHR0cHM6Ly9zdGF0aWMuemVubi5zdHVkaW8vdXNlci11cGxvYWQvYXZhdGFyL2Q3MzYzMjYwZjIuanBlZw==%2Cr_max%2Cw_50%2Cx_139%2Cy_84/v1627283836/default/og-base-w1200-v2.png?_a=BACMTiAE" alt="" loading="lazy" referrerpolicy="no-referrer">
+      </li></ol>
+  </section>
+  
+  <section class="feed genre" style="--g: #c23a28">
+    <h2 class="section-title"><svg class="genre-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/><path d="M18.5 16l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>AI・LLM<span class="section-count">13</span></h2>
+    <ul class="articles">
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://tech-blog.tabelog.com/entry/advent-calendar-20261208">作業を外注するのをやめて、AI に「作りたい状態」を渡そう - Tabelog Tech Blog</a>
+      <span class="badge badge-source">はてブ テクノロジー</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">この記事は 食べログ Advent Calendar 2026 の8日目の記事です🎅🎄 「全然イメージできてないじゃん。ちゃんと AI 使えてる？」 上司にそう言われ、参考にと渡されたのは、上司がプライベートで作って使っている「SV モード」という仕組みでした。 こんにちは、食べログカンパニー飲食店プロダクト開発部予約業務基盤チ...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://tech-blog.monotaro.com/entry/2026/12/08/090000">「AIの成果物に責任を持つ」。それって具体的に何をすること？ - MonotaRO Tech Blog</a>
+      <span class="badge badge-source">はてブ テクノロジー</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">こんにちは。MonotaROでWeb広告運用を効率化・自動化するためのシステム開発を担当している、広告システムチームの早川です。 「AIの成果物に対しては、人が責任を持ちましょう」 普段からAIを使っている方であれば、一度は聞いたことがある言葉ではないでしょうか。私も日々の開発業務でAIを活用しており、この考え方に...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://tech.speee.jp/entry/follow-up-calls-voicebot">確認の電話のかけ直しを、Amazon Connect と Lex のボイスボットに任せるまで - Speee DEVELOPER BLOG</a>
+      <span class="badge badge-source">はてブ テクノロジー</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">※この記事は、2026 Speee Advent Calendar8日目の記事です。 昨日の記事はこちら はじめに こんにちは、Speee の連結子会社 Re:Fact でテックリードをしている黒須です。 去年のアドベントカレンダーでは、通話の内容を AI で自動入力する仕組み について書きました。今年は、お客様への確認の電話を AI でかける仕組み...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://zenn.dev/yukito_lmlab/articles/cc-ja-tagged-2026-39">ABEJA-CC-JAより新しい2026年9月の日本語データセットを公開。品質・カテゴリータグ付き</a>
+      <span class="badge badge-source">Zenn トレンド</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">私は、外国製のオープンウェイトモデルを日本語で継続事前学習（CPT）するなら、日本語を流暢にするだけでなく、新しい知識も与えたいと考えています。そのためには、新しい日本語のデータが要ります。 Common Crawl から作った日本語のデータセットには、ABEJA-CC-JA があります。私もこれまで大変お世話になってきました。これほど大規模な日本語のデータセットを公開してくださった ABEJA の皆さんに、感謝しています。ABEJA-CC-JA に含まれるのは2019年から2023年までのクロールで、今となってはやや内容が古くなっています。また、ABEJA-CC-JA は、性的なページ...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://zenn.dev/harumikun/articles/9b0af8c027cc2d">個人開発したOSSが、知らないうちにOpenAIの研究論文で使われていた話</a>
+      <span class="badge badge-source">Zenn トレンド</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">先日、何気なく自分のGitHubユーザー名でエゴサをしていたところ、見覚えのない論文が検索結果に出てきました。 タイトルは日本語訳で 「 サプライズ・マスキング：モデルの尤度を用いたプライベートデータのフィルタリング 」。 著者の所属を見てみると、OpenAI と書かれています。 なんでOpenAIの論文が自分のエゴサで引っかかるんだろうと思いながら本文を読んでみると、 私が個人開発しているOSSの ExStruct が研究実験に使われていました。 もちろん、OpenAIから事前に連絡があったわけでもなく、私自身もこの論文の存在を全く知りませんでした。 せっかくの機会なので、どのような研...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://zenn.dev/finatext/articles/a6d0bed1c06f90">ハーネスエンジニアリングの定義を知っておこう</a>
+      <span class="badge badge-source">Zenn トレンド</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">ナウキャストCTOの隅田です。 先日、ハーネスエンジニアリングについて記事を書きました。 ありがたいことに、たくさんの反響をいただきました。発信に力を入れる理由がしっかり出来そうです！ ところで、記事への様々な反応を見て、プロンプトだけではハーネスにはならないのでは？というコメントをいくつかもらっていることに気づきました。もちろんプロンプト=ハーネスではないです。記事の構成としてプロンプトエンジニアリングに少し寄せすぎた &amp; 前提知識をだいぶ端折ってしまっていたなという反省のもと、ハーネスエンジニアリングの定義について短い補足記事を書くことにしました。 ハーネスとは、エージェントを構成す...</p>
+    </li></ul>
+    <details class="more-articles">
+      <summary>残り7件を表示</summary>
+      <ul class="articles">
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://qiita.com/HironoK/items/7fa11f5f3460798a96e8">なぜ社内データを全部入れてもAIは使えないのか？ ― PMのための「価値から逆算する」データ整理4ステップ</a>
+      <span class="badge badge-source">Qiita 人気記事</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">はじめに こんにちは、Sapeetでプロジェクトマネージャーを担当している工藤です。 ここ1〜2年、業界を問わず多くのお客様から、似たご相談をいただくようになりました。 「生成AIは導入した。社内のデータも入れた。でも、思ったほど使われていない」 話を伺うと、AIの...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://qiita.com/arrra/items/7427185a60e23b3e7ea6">仕様駆動開発の抜け穴だったデザインを、「デザインハーネス」で埋める</a>
+      <span class="badge badge-source">Qiita 人気記事</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">はじめに 私は普段 UI/UX デザイナーとして働いています。最近は仕様駆動開発で、企画から実装までを AI と進めることが増えました。ただ、回していて気づいたのは、デザインの工程だけがどこにもないことでした。この記事は、その穴を「デザインハーネス」という考え方とスキルで...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://www.publickey1.jp/blog/26/openai_dotssalesforcechatgptforce.html">OpenAI dotsと話すとSalesforceでの状況把握や見積もり作成など営業対応を実現、「ChatGPTforce」発表</a>
+      <span class="badge badge-source">Publickey</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">米SalesforceとOpenAIは提携を強化し、両社のプロダクトを統合した「ChatGPTforce」を発表しました。 ChatGPTforceは、ChatGPTにヘッドレスのSalesforceを直接組み込んだものです。OpenAIのAIエージェントに対してSalesforceがリアルタイムな顧客コンテキストの情報を提供し、ビジネスワークフローの実行を可能にするなど、人間がSalesforceの画面を開かずにAIエージェントから顧客の動向を聞いたり、見積もり作成などの作……</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://www.publickey1.jp/blog/26/aiawsazuregoogle_cloudaiaws_continuum_for_agents.html">野良AIエージェントを許さずAWS、Azure、Google Cloudで稼働するすべてのAIエージェントを自動的に検出、把握する「AWS Continuum for agents」プレビュー公開</a>
+      <span class="badge badge-source">Publickey</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">Amazon Web Services（AWS）は、米ラスベガスで11月30日から開催中の年次イベント「AWS re:Invent 2026」で、マルチクラウドに対応したAIエージェントの発見機能を備える「AWS Continuum for agents」のプレビュー公開を発表しました。 AIエージェントを把握し管理する手段がない 企業内でAIエージェントの導入が進むにつれて、AIエージェントがもたらすセキュリティリスクにも警戒が必要になります。 ところが現在、どのようなAI……</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-1">★</span><a class="article-title" href="https://zenn.dev/ageonsen/articles/15417dfc88eaa5">僕の考える最強の競馬AI</a>
+      <span class="badge badge-source">Zenn トレンド</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">競馬AIというとどのようなイメージを持たれるでしょうか？ひと昔前なら、特徴量エンジニアリングしてlightgbmでポン！のようなものをイメージされていたかもしれません。（私も試してみましたが、このアプローチはナイーヴすぎて多くの場合うまくいかないように思われる。主に予測確率があてにならない。） ここでは、もう少し頭良さそうな競馬AIの作り方の一案を示したいと思います。 投機家ギャンブルが好きな人なら、予測が正しいことより予測確率が正しいことの方が役立つことは理解されていると思います。loglossが最適化されて欲しいですよね。そして、各馬の勝率は広義のAIがなくてもある程度オッズから推定...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-1">★</span><a class="article-title" href="https://qiita.com/10long/items/6a3b509d5fd1abfdc3c8">もしも絵心がない人が描いた動物の正面の絵が象形文字になったら</a>
+      <span class="badge badge-source">Qiita 人気記事</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">はじめに この記事は SEIYU&amp;TRIAL Advent Calendar 2026 の 5 日目の記事です。 昨日は、@tou_kenichiro さんの「生成AIパスポートの取り方」でした。AIパスポートというか、今のご時世なんでもAIでできちゃうから、そういう意味...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-1">★</span><a class="article-title" href="https://www.publickey1.jp/blog/26/awsopenaifdeforward_deployed_engineering.html">AWSとOpenAIが協力してFDE（Forward Deployed Engineering）を展開へ</a>
+      <span class="badge badge-source">Publickey</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">Amazon Web Services（AWS）は、米ラスベガスで11月30日から年次イベント「AWS re:Invent 2026」を開催中です。 日本時間12月2日未明に開催されたCEOキーノートでは、OpenAIのサム・アルトマンCEOがゲストとして登場し、AWS CEOのマット・ガーマン氏と共にAWSとOpenAIの協業について発表しました。 写真左から、OpenAI CEO サム・アルトマン氏とAWS CEO マット・ガーマン氏 AWSとOpenAIが協力してFDE……</p>
+    </li></ul>
+    </details>
+  </section>
+  <section class="feed genre" style="--g: #6b5a9e">
+    <h2 class="section-title"><svg class="genre-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></svg>言語・ツール<span class="section-count">7</span></h2>
+    <ul class="articles">
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://qiita.com/rana_kualu/items/4720e785840df6958d6b">【PHP】PEAR/PECL終了のお知らせ - Qiita</a>
+      <span class="badge badge-source">はてブ テクノロジー</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">PHPのライブラリといえばPackagist・Composerですね。 たくさんの野良ライブラリが公開されており、大盛況となっています。 Composerが市民権を得る前はPHP言語用のライブラリPEAR、C言語用のライブラリPECLが使われていたのですが、様々な事情により、このたび終了されることになりました。 理由としては、まず、そもそ...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://zenn.dev/ait/articles/laravel-rust-hello-world-pitfalls">Laravel RustでHello Worldを表示するまでに詰まった4つのこと</a>
+      <span class="badge badge-source">Zenn トレンド</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">2026年12月1日に、Laravelの書き方をRustで使えるフレームワーク「Laravel Rust」の最初のベータが公開されました。ルーティング、ミドルウェア、セッション、認証、モデル、キューなどをそろえたフルスタックのフレームワークで、基盤はAxumとTokioです。PHPやComposerは使いません。 この記事は、macOSで新しいアプリを作り、/helloにHello, World!を表示するまでの記録です。公式の手順に沿って進め、途中で詰まった4か所と、それぞれの直し方を書きます。 確認した環境は次のとおりです。 macOS（Apple Silicon） Rust 1.1...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://zenn.dev/dress_code/articles/113cf87a4b76e6">TanStack Oracles を導入して、仕様を法則で守るテストを始めました</a>
+      <span class="badge badge-source">Zenn トレンド</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">こんにちは。ぷーじ（@yug1224）です。 判定ロジックのテスト、例を並べる形で書いていませんか？ 私たちのチームもそうでした。書いた組み合わせは確かめられますが、書かれていない組み合わせや、どのテストも見ていない分岐は、テストを書いた人が気づいた範囲でしか見つかりません。 AI が実装の大部分を書くようになり、私たちのチームでは「ルールに合っているかの判定は CI と AI に寄せ、人は判断に集中する」と決めました。判定ロジックの約束が守られているかも、人が全組み合わせを追うのではなく仕組みで判定したい。そこで、日本時間の 2026-12-04 に公開されたばかりの TanStack...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-1">★</span><a class="article-title" href="https://zenn.dev/hacobu/articles/a2db5330cde63e">FlutterからReact Nativeへ。物流アプリのリプレイスを完走した話</a>
+      <span class="badge badge-source">Zenn トレンド</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">この記事は Hacobu Advent Calendar 2026 の 7日目の記事です。 こんにちは、株式会社HacobuでMOVO Driverアプリのエンジニアをしているまうです。MOVO Driverは、トラックドライバーの業務を支援するアプリです。 前回の記事「FlutterからReact Nativeへ。物流アプリのリプレイスに挑んでいる話」で紹介したリプレイスですが、今年の9月に完走することができました! 今回は、React Nativeを使ってよかったことや、開発・リリースで苦労したこと、移行後の変化をふりかえってみようと思います。 今回のリプレイスでは、React/Ty...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-1">★</span><a class="article-title" href="https://qiita.com/sapi_kawahara/items/f51d16b001651ccdbdbf">【15選】こんなGitはやだ、引き継ぎで出会ったら白目をむくやつ</a>
+      <span class="badge badge-source">Qiita 人気記事</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">Gitは開発者の味方のはずだった。……はずだったのだが、引き継ぎ現場に放り込まれると怪異になる。 「前任者がいなくなった」「ドキュメントがない」「でも本番は動いている」――そんな状況で出会う、思わず胃が痛くなる「ダメなGit」を15位から1位までのランキングで書く。 こん...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-1">★</span><a class="article-title" href="https://qiita.com/tmyt/items/fa0f9e5fedd85321c0a4">Kotlinで円周率を計算してみよう</a>
+      <span class="badge badge-source">Qiita 人気記事</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">まえがき 私、去年も円周率を計算していた1みたいなんですが、今年も円周率を計算する話をします。 みなさんKotlinは使っていますか？私は普段あまり使う機会がないのですが、Kotlinは大好きです。Kotlinの好きなところを挙げるとするとベタですが by によるProp...</p>
+    </li></ul>
+    <details class="more-articles">
+      <summary>残り1件を表示</summary>
+      <ul class="articles">
+    <li class="article">
+      <span class="stars stars-1">★</span><a class="article-title" href="https://www.publickey1.jp/blog/26/rexmacwindows.html">ミッチェル・ハシモト氏が開発を主導するターミナルマルチプレクサ「Rex」Mac版が正式リリース、Windows版もアーリーアクセスで提供開始</a>
+      <span class="badge badge-source">Publickey</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">HashiCorpの共同創業者ミッチェル・ハシモト氏が現在CEO兼創業者を務めるSuperlogicalは、同社初のプロダクトとなるターミナルマルチプレクサ「Rex」のMac版を正式にリリースしました。 iOS版も提供が開始され、Windows版とLinux版はアーリーアクセス版として提供が開始されました。 Meet Rex, now publicly available. Make any machine in the world feel like localhost. ……</p>
+    </li></ul>
+    </details>
+  </section>
+  <section class="feed genre" style="--g: #b0813a">
+    <h2 class="section-title"><svg class="genre-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20c.7-3.4 2.8-5.5 5.5-5.5s4.8 2.1 5.5 5.5M16 5.5a3.5 3.5 0 010 6.6M17.5 14.8c2 .7 3.4 2.5 4 5.2"/></svg>キャリア・組織<span class="section-count">5</span></h2>
+    <ul class="articles">
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://www.itmedia.co.jp/business/articles/2612/08/news039.html">「KPIは睡眠時間」──オードリー・タンに聞く、日本企業の生産性が上がらない根本原因</a>
+      <span class="badge badge-source">はてブ テクノロジー</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">1年前の12月に公開したヒット記事を振り返る： ITmedia ビジネスオンラインが2025年12月に公開した記事で、反響が大きかった記事を編集部が厳選して再掲する。初出は2025年12月3日、文中の記述は掲載当時のまま。 「私たちの組織にとってのKPIは『睡眠時間』だった」――。 こう話すのは、台湾の初代デジタル発展部部長（...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-1">★</span><a class="article-title" href="https://engineers.ntt.com/entry/202612-adventcalender-day8/entry">JTC の エンジニアリングマネージャーは AI 時代を生き抜くことができるのか - NTT docomo Business Engineers&#39; Blog</a>
+      <span class="badge badge-source">はてブ テクノロジー</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">この記事は、NTT docomo Business Advent Calendar 2026 8日目の記事です。 エンジニアリングマネージャー不要論が言われる昨今、JTCのエンジニアリングマネージャーはAI時代を生き抜くことができるのか？ …まぁ、できないと私は思ってるのですけれど、できないなりに、一人のJTCのエンジニアリングマネージャーがこの時...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-1">★</span><a class="article-title" href="https://zenn.dev/wn_engineering/articles/6209a82321294f">「コミュニティに間借りしている」ことを忘れない。カンファレンス協賛で大切にしていること</a>
+      <span class="badge badge-source">Zenn トレンド</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">この記事は「ウェルスナビ アドベントカレンダー2026」の記事です こんにちは、ウェルスナビで技術広報をしている安田です。 カンファレンス協賛に関わったことがある人なら共感できると思いますが、一口に協賛といっても、企画、デザイン、ノベルティや備品の手配、登壇準備、当日の運営まで、協賛はめちゃくちゃやることが多いです。協力してくれる関係者の皆さんには毎度頭が上がりません。 そういうわけで、タスクに追われてバタバタ準備が進んでしまうことも多いですが、その中で「そもそも自分たちは何のために協賛していて、どういうスタンスでその場に立ちたいんだっけ？」と考える瞬間が何度も出てきました。 今回は初心...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-1">★</span><a class="article-title" href="https://qiita.com/Never_Walk_Alone/items/e8d782d25251f98f2668">新しいプロジェクトのキャッチアップ期間って難しい</a>
+      <span class="badge badge-source">Qiita 人気記事</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">はじめに 新卒で入社し、これまでいくつかのプロジェクトを経験しましたが毎回最初にキャッチアップ期間がありました。 今のプロジェクトでは Kotlin と Swift を使っていて、どちらも初めてでした。 そのため、「コードを読めるようになること」を中心にキャッチアップして...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-1">★</span><a class="article-title" href="https://qiita.com/taka_xin/items/4150bee6adb63f4564c8">[AI利用無し]【実務未経験からエンジニアになって3年】挑戦を続けて広がった視野とキャリアを語ってみた</a>
+      <span class="badge badge-source">Qiita 人気記事</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">はじめに はじめまして。 過去に私の記事を読んでくれたことがある方はお久しぶりです。 私は、約３年前に実務未経験でエンジニアに転職しました。 その３年間は楽しく、そして濃い時間だったと深く感じています。 そんな３年間を振り返る記事にしようと思います。 これからエンジニア...</p>
+    </li></ul>
+  </section>
+  <section class="feed genre" style="--g: #2f6b8f">
+    <h2 class="section-title"><svg class="genre-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg>Web開発<span class="section-count">3</span></h2>
+    <ul class="articles">
+    <li class="article">
+      <span class="stars stars-3">★★★</span><a class="article-title" href="https://www.publickey1.jp/blog/26/nextjs_165gowebaijsts.html">Next.js 16.5でGo言語によるWebアプリケーション開発が可能に。AI時代にはJS/TSの開発生産性だけでなく、コンパイル言語の効率性も重要に</a>
+      <span class="badge badge-source">Publickey</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp excerpt-clamp-3">Vercelは同社が開発するWebアプリケーションフレームワークの最新版となる「Next.js 16.5」をリリースしました。 Next.jsは、ReactをベースとしたオープンソースのWebアプリケーションフレームワークです。ルーティングやサーバサイドレンダリング（SSR）、静的サイト生成（SSG）など多数の機能を備えています。 Next.js 16.5では、Rust製のJavaScript/TypeScriptバンドラーであるTurbopackのコンパイルが大幅に高速化さ……</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://qiita.com/shahin0809/items/38c3709c05ae7ab3adb1">チャットは“ほぼ”間違った UI？ GitHub Blog「When chat is the wrong UI」を読んで、Canvas で自作ツールを作ってみた</a>
+      <span class="badge badge-source">Qiita 人気記事</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">はじめに こんにちは！一人アドカレ７日目のロホマン シャヒンです！ この記事は、次の2つの Advent Calendar 2026 の７日目です。 VS Code × GitHub Copilot × GitHub の DevOps Tips・最新アップデート検証 ...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-1">★</span><a class="article-title" href="https://qiita.com/yuyanz/items/8072ab2500b0eef8d3d9">Microsoft Copilot が作るHTMLに、ちょっとした工夫を加えてみることにハマっている件</a>
+      <span class="badge badge-source">Qiita 人気記事</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">はじめに 最近、Microsoft CopilotにHTMLを作ってもらうことにハマっています。 調べものをした結果や、何かを比較した結果など、とりあえずHTMLにしてもらうと、結構見やすいんですよね。 で、最近は見やすくしてもらうだけでなく、HTMLにちょっとした機能を...</p>
+    </li></ul>
+  </section>
+  <section class="feed genre" style="--g: #4a7a52">
+    <h2 class="section-title"><svg class="genre-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M7.5 7.5h.01M7.5 16.5h.01"/></svg>インフラ・クラウド<span class="section-count">3</span></h2>
+    <ul class="articles">
+    <li class="article">
+      <span class="stars stars-3">★★★</span><a class="article-title" href="https://www.publickey1.jp/blog/26/kuberneteskubevirtcncfgpu.html">Kubernetes上で仮想マシンを扱える「KubeVirt」、十分成熟したとしてCNCFの卒業プロジェクトに。今後もGPU対応改善や機密機能など強化継続</a>
+      <span class="badge badge-source">Publickey</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp excerpt-clamp-3">Cloud Native Computing Foundation（CNCF）は、Kubernetes上でコンテナと同じように仮想マシンを扱える「KubeVirt」が十分成熟した段階に入ったとして、卒業プロジェクトになったことを発表しました。 @KubeVirt has officially graduated from CNCF. Ten years after bridging virtual machines and containers, the project no……</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://www.publickey1.jp/blog/26/awspostgresql.html">AWS、PostgreSQLのデータベースブランチ機能をプレビュー公開。オリジナルのデータベースのコピーを簡単に作成可能</a>
+      <span class="badge badge-source">Publickey</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">Amazon Web Servicesは、マネージドサービスとして提供しているAmazon Aurora PostgreSQLの新機能としてデータベースのブランチ作成機能をプレビュー公開しました。 Aurora PostgreSQL now supports database branching. You and your agents can test migrations on real data without touching prod</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://www.publickey1.jp/blog/26/aws_ai_factoriesclaudeopenai_chatgpt.html">「AWS AI Factories」、顧客のデータセンターでClaudeやOpenAI ChatGPTを提供へ</a>
+      <span class="badge badge-source">Publickey</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">Amazon Web Servicesは、顧客のデータセンターにAI基盤を構築する「AWS AI Factories」の新たなサービスとして、OpenAIとAnthropicが提供するAIモデルの対応を発表しました（OpenAIに関する発表、Anthropicに関する発表） AI Factoriesは顧客のデータセンターにAI基盤を構築する AWS AI Factoriesは1年前に発表されたサービスです。顧客のデータセンター内にAWSがAWS TrainiumプロセッサやN……</p>
+    </li></ul>
+  </section>
+  <section class="feed genre" style="--g: #a04a1f">
+    <h2 class="section-title"><svg class="genre-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>セキュリティ<span class="section-count">1</span></h2>
+    <ul class="articles">
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://qiita.com/OedoSheeran/items/a1de3ee9ed1821d26ca3">手動診断でしか見つからない脆弱性の話</a>
+      <span class="badge badge-source">Qiita 人気記事</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">こんにちは、株式会社ドットログのひよっこセキュリティエンジニアです。 今回は、私の生業としている脆弱性診断の強みでもある手動診断について、自動スキャンとの違いを交えながらお話しします。 目次 はじめに 自動スキャンが得意なこと 自動・手動・コードレビューの役割分担 自...</p>
+    </li></ul>
+  </section>
+  <section class="feed genre" style="--g: #3f7f7a">
+    <h2 class="section-title"><svg class="genre-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3h4M11 3v6l-5.5 9.2A2 2 0 007.2 21h9.6a2 2 0 001.7-2.8L13 9V3"/><path d="M8.5 15h7"/></svg>サイエンス<span class="section-count">1</span></h2>
+    <ul class="articles">
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://www.asahi.com/articles/ASVD80R46VD8DIFI001M.html">ABC予想もAIで証明か リーマン予想を解いた米数学者がXに投稿：朝日新聞</a>
+      <span class="badge badge-source">はてブ テクノロジー</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">数学の難問「リーマン予想」を人工知能（AI）を使って証明したと発表した米数学者レベント・アルポゲ氏（34）が8日（日本時間）、今度は「ABC予想」など数論の難問を一挙に証明したと主張した。成果は10…</p>
+    </li></ul>
+  </section>
+  <section class="feed genre" style="--g: #75695a">
+    <h2 class="section-title"><svg class="genre-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>その他<span class="section-count">2</span></h2>
+    <ul class="articles">
+    <li class="article">
+      <span class="stars stars-2">★★</span><a class="article-title" href="https://zenn.dev/oymk/articles/689cb2a60f2a92">Cloudflare Gateway + Workers：欲しい機能を「自分で書ける」セキュア Web ゲートウェイ（SWG）</a>
+      <span class="badge badge-source">Zenn トレンド</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">2026 年 10 月に Cloudflare が A fully programmable secure web gateway を発表しました。 Cloudflare Gateway（セキュア Web ゲートウェイ：SWG：HTTP フォワードプロキシー）にも Worker を噛ませることができるようになりました。 これまで管理者は、各ベンダーのセキュア Web ゲートウェイが提供する限られた機能の範囲内でポリシーをデザインするしかありませんでした。 そのため、個々の組織ならではの課題を解決したり、要望を実現する術が提供されない場合、実装を我慢するか複雑な構成で達成する（簡素さや速度...</p>
+    </li>
+    <li class="article">
+      <span class="stars stars-1">★</span><a class="article-title" href="https://zenn.dev/eugenek9969/articles/829a7441120ab6">SOC2レポート取得にまつわるあれこれ</a>
+      <span class="badge badge-source">Zenn トレンド</span>
+      
+      
+      <p class="article-excerpt excerpt-clamp">本記事は情シスSlackのアドベントカレンダー #1の参加記事です 会社でSOC2レポート取得に向けて動き始めた時から現在の運用まで感じたことを徒然と書いているので纏まりがないかもしれませんがご容赦ください。 SOC2とは何ぞや、といった説明は既に多数あるのでそういった話は割愛してその辺りの解説から零れ落ちるような話を書いています。 SOC2自体を知りたいならこの辺りをオススメ VantaやDrataのようなGRCツールを契約すれば、何をすればいいかある程度分かりますが、そもそも契約する前に何をすればいいのか知りたいところです。 その場合は日本公認会計士協会が出している翻訳があるので「T...</p>
+    </li></ul>
+  </section><p class="feed-errors">取得失敗: Hacker News（取得できませんでした）</p>
+  <footer>
+    <a href="./">アーカイブ</a>
+    <span>生成: 2026/12/8 16:31:44</span>
+  </footer>
+</div>
+<script>document.addEventListener("error",function(e){var t=e.target;if(t&&t.classList&&t.classList.contains("pick-thumb"))t.remove();},true);</script>
+</body>
+</html>
