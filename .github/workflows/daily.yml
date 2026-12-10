@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,9 +34,110 @@ jobs:
       - name: Enable Aikido Safe Chain
         run: safe-chain setup-ci
       - run: npm ci
-      - run: npm run generate
+      # OIDC is intentionally after dependency install. npm lifecycle scripts
+      # must not run with AWS credentials in the environment. See docs/aws-oidc.md.
+      - name: Check AWS OIDC repository variables
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AWS_ROLE_ARN: ${{ vars.AWS_ROLE_ARN }}
+          AWS_REGION: ${{ vars.AWS_REGION }}
+          OPENAI_SECRET_ID: ${{ vars.OPENAI_SECRET_ID }}
+        run: |
+          set -euo pipefail
+          missing=0
+          for name in AWS_ROLE_ARN AWS_REGION OPENAI_SECRET_ID; do
+            value="${!name}"
+            if [[ -z "${value//[[:space:]]/}" ]]; then
+              echo "::error title=Missing repository variable::${name} is not set. See docs/aws-oidc.md."
+              missing=1
+            fi
+          done
+          if [[ "${missing}" -ne 0 ]]; then
+            exit 1
+          fi
+          if [[ ! "${AWS_ROLE_ARN}" =~ ^arn:aws:iam::[0-9]{12}:role/.+ ]]; then
+            echo "::error title=Invalid AWS_ROLE_ARN::AWS_ROLE_ARN must be an IAM role ARN. See docs/aws-oidc.md."
+            exit 1
+          fi
+          # Every public region ends in "-<number>". Reject anything else without printing it.
+          if [[ ! "${AWS_REGION}" =~ ^[a-z0-9-]+-[0-9]+$ ]]; then
+            echo "::error title=Invalid AWS_REGION::AWS_REGION must be an AWS region code such as ap-northeast-1."
+            exit 1
+          fi
+      # Keys are written only to the tech-daily-digest profile under ~/.aws.
+      # They are not copied into GITHUB_ENV or step outputs. The next step
+      # deletes those files before npm, so later steps cannot call AWS.
+      # See docs/aws-oidc.md.
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          role-session-name: tech-daily-digest-${{ github.run_id }}-${{ github.run_attempt }}
+          audience: sts.amazonaws.com
+          role-duration-seconds: 900
+          aws-profile: tech-daily-digest
+          overwrite-aws-profile: true
+          output-env-credentials: false
+          output-credentials: false
+      - name: Generate digest
+        env:
+          AWS_PROFILE: tech-daily-digest
+          OPENAI_SECRET_ID: ${{ vars.OPENAI_SECRET_ID }}
+        run: |
+          set -euo pipefail
+          creds_file="${AWS_SHARED_CREDENTIALS_FILE:-${HOME}/.aws/credentials}"
+          config_file="${AWS_CONFIG_FILE:-${HOME}/.aws/config}"
+          scrub_aws() {
+            rm -f "${creds_file}" "${config_file}"
+            unset AWS_PROFILE AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN \
+              AWS_SESSION_EXPIRATION AWS_SECURITY_TOKEN
+          }
+          trap 'scrub_aws; unset secret mask_value' EXIT
+
+          if [[ -z "${OPENAI_SECRET_ID//[[:space:]]/}" ]]; then
+            echo "::error title=Missing repository variable::OPENAI_SECRET_ID is not set. See docs/aws-oidc.md."
+            exit 1
+          fi
+          if ! command -v aws >/dev/null 2>&1; then
+            echo "::error title=Missing AWS CLI::aws is not installed on the runner."
+            exit 1
+          fi
+
+          # Ambient keys would override the OIDC profile. Drop them for this process only.
+          unset AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN \
+            AWS_SESSION_EXPIRATION AWS_SECURITY_TOKEN
+
+          secret="$(aws secretsmanager get-secret-value \
+            --secret-id "${OPENAI_SECRET_ID}" \
+            --query SecretString \
+            --output text)"
+          if [[ -z "${secret}" || "${secret}" == "None" ]]; then
+            echo "::error title=Empty secret::Secrets Manager returned an empty OpenAI API key."
+            exit 1
+          fi
+          if [[ "${secret}" == *$'\n'* || "${secret}" == *$'\r'* ]]; then
+            echo "::error title=Invalid secret::The OpenAI API key secret must be a single line (the raw key, not JSON)."
+            exit 1
+          fi
+          mask_value="${secret//%/%25}"
+          printf '%s\n' "::add-mask::${mask_value}"
+
+          # npm must not see AWS credentials. The key is passed only to this process.
+          scrub_aws
+          OPENAI_API_KEY="${secret}" npm run generate
+      - name: Remove AWS credential files
+        if: always()
+        run: |
+          set -euo pipefail
+          rm -f \
+            "${AWS_SHARED_CREDENTIALS_FILE:-${HOME}/.aws/credentials}" \
+            "${AWS_CONFIG_FILE:-${HOME}/.aws/config}"
+          {
+            echo "AWS_ACCESS_KEY_ID="
+            echo "AWS_SECRET_ACCESS_KEY="
+            echo "AWS_SESSION_TOKEN="
+            echo "AWS_PROFILE="
+          } >> "${GITHUB_ENV}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: digest-archive

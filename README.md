@@ -16,6 +16,10 @@ open dist-site/index.html
 
 `OPENAI_API_KEY` がない場合は AI 要約なしのダイジェストを生成します。
 
+## GitHub Actions の API キー
+
+毎朝の cron は、リポジトリシークレット `OPENAI_API_KEY` を使いません。`build` ジョブが GitHub OIDC で IAM ロールを assume し、AWS Secrets Manager から実行時にキーを読みます。IAM・Variables の手順は [docs/aws-oidc.md](docs/aws-oidc.md) です。
+
 ## フィードの追加
 
 `feeds.json` にエントリを1行追加するだけです。コード変更は不要です。
